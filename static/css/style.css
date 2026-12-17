@@ -1,0 +1,260 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f3f7fc;
+    color: #243247;
+    line-height: 1.7;
+}
+
+.site-header {
+    background: #ffffff;
+    border-bottom: 1px solid #e3eaf3;
+    padding: 16px 6%;
+}
+
+.header-container {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.brand {
+    color: #145b91;
+    font-size: 21px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.brand-icon {
+    display: inline-block;
+    background: #e4f2fc;
+    color: #1475b8;
+    padding: 2px 10px;
+    border-radius: 8px;
+    margin-right: 8px;
+}
+
+.navigation {
+    display: flex;
+    gap: 25px;
+}
+
+.navigation a {
+    color: #42546a;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.navigation a:hover {
+    color: #1475b8;
+}
+
+.main-content {
+    min-height: 75vh;
+}
+
+.page-section {
+    max-width: 1000px;
+    margin: 55px auto;
+    padding: 0 20px;
+}
+
+.content-card {
+    background: #ffffff;
+    padding: 45px;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(30, 65, 100, 0.07);
+}
+
+.content-card h1 {
+    font-size: 34px;
+    color: #164e78;
+    margin: 12px 0 18px;
+}
+
+.content-card h2 {
+    color: #205d89;
+    margin: 25px 0 10px;
+}
+
+.content-card h3 {
+    color: #205d89;
+    margin-bottom: 10px;
+}
+
+.content-card p {
+    margin-bottom: 16px;
+    color: #536477;
+}
+
+.section-label {
+    color: #1475b8;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.btn {
+    display: inline-block;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font-size: 15px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    text-align: center;
+}
+
+.btn-primary {
+    background: #1475b8;
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background: #105b91;
+}
+
+.btn-secondary {
+    background: #eaf2f9;
+    color: #205d89;
+}
+
+.btn-secondary:hover {
+    background: #dceaf6;
+}
+
+.upload-area {
+    border: 2px dashed #a9c9e2;
+    background: #f7fbff;
+    border-radius: 12px;
+    padding: 35px 20px;
+    margin: 25px 0;
+    text-align: center;
+}
+
+.upload-area label {
+    display: block;
+    margin-bottom: 18px;
+    color: #205d89;
+}
+
+.upload-area label span {
+    display: block;
+    font-size: 13px;
+    color: #718196;
+}
+
+input[type="file"] {
+    max-width: 100%;
+    padding: 10px;
+}
+
+.result-status {
+    background: #eef8f4;
+    border-radius: 12px;
+    padding: 25px;
+    margin: 25px 0;
+    text-align: center;
+}
+
+.status-icon {
+    width: 48px;
+    height: 48px;
+    margin: auto;
+    border-radius: 50%;
+    background: #d5f0e3;
+    color: #21845b;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.information-panel {
+    background: #f0f6fc;
+    border-left: 4px solid #368bc1;
+    padding: 22px;
+    border-radius: 8px;
+    margin: 25px 0;
+}
+
+.disclaimer {
+    font-size: 13px;
+    color: #758397;
+    margin-top: 25px;
+}
+
+.alert {
+    padding: 14px;
+    border-radius: 8px;
+    margin: 18px 0;
+}
+
+.alert-error {
+    background: #fff0f0;
+    color: #a52a2a;
+    border: 1px solid #f2cccc;
+}
+
+.site-footer {
+    background: #e9f1f8;
+    padding: 30px 6%;
+    text-align: center;
+    margin-top: 50px;
+}
+
+.footer-container {
+    max-width: 900px;
+    margin: auto;
+}
+
+.footer-container p {
+    color: #617286;
+    font-size: 13px;
+    margin: 7px 0;
+}
+
+@media (max-width: 600px) {
+    .header-container {
+        flex-direction: column;
+    }
+
+    .navigation {
+        gap: 18px;
+    }
+
+    .content-card {
+        padding: 25px 20px;
+    }
+
+    .content-card h1 {
+        font-size: 27px;
+    }
+
+    .page-section {
+        margin: 30px auto;
+    }
+
+    .button-group {
+        flex-direction: column;
+    }
+
+    .btn {
+        width: 100%;
+    }
+}
