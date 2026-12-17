@@ -2,6 +2,7 @@
 import os
 import urllib.request
 
+# TensorFlow configuration
 os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 
@@ -10,51 +11,111 @@ import tensorflow as tf
 from PIL import Image, UnidentifiedImageError
 import numpy as np
 
-# TensorFlow configuration
-tf.config.threading.set_intra_op_parallelism_threads(1)
-tf.config.threading.set_inter_op_parallelism_threads(1)
+# --------------------------------------------------
+# APPLICATION CONFIGURATION
+# --------------------------------------------------
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
-# Model paths
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_DIR = os.path.join(BASE_DIR, "models")
 
 VERIFIER_PATH = os.path.join(
-    BASE_DIR, "models", "improved_image_verifier.keras"
+    MODEL_DIR,
+    "improved_image_verifier.keras"
 )
 
 CLASSIFIER_PATH = os.path.join(
-    BASE_DIR, "models", "fine_tuned_dual_output_model.keras"
+    MODEL_DIR,
+    "fine_tuned_dual_output_model.keras"
 )
 
-# GitHub Release download
-MODEL_URL = (
+# GitHub Release URL for dual-output classifier
+CLASSIFIER_URL = (
     "https://github.com/kranjusree003-afk/"
     "Thyroid_detection/releases/download/"
     "v1.0-models/fine_tuned_dual_output_model.keras"
 )
 
-# Download classifier if it is not already available
-def download_classifier():
-    if not os.path.exists(CLASSIFIER_PATH):
-        os.makedirs(os.path.dirname(CLASSIFIER_PATH), exist_ok=True)
-        print("Downloading thyroid classifier...")
+IMAGE_SIZE = (224, 224)
 
+# IMPORTANT:
+# Keep False until training preprocessing is confirmed.
+NORMALIZE_IMAGES = False
+
+
+# --------------------------------------------------
+# TENSORFLOW SETTINGS
+# --------------------------------------------------
+
+try:
+    tf.config.threading.set_intra_op_parallelism_threads(1)
+    tf.config.threading.set_inter_op_parallelism_threads(1)
+except RuntimeError:
+    pass
+
+
+# --------------------------------------------------
+# DOWNLOAD CLASSIFIER
+# --------------------------------------------------
+
+def download_classifier():
+
+    if os.path.exists(CLASSIFIER_PATH):
+        print("Dual-output classifier already exists.")
+        return
+
+    os.makedirs(MODEL_DIR, exist_ok=True)
+
+    print("Downloading dual-output classifier...")
+
+    temporary_path = CLASSIFIER_PATH + ".download"
+
+    try:
         urllib.request.urlretrieve(
-            MODEL_URL,
-            CLASSIFIER_PATH
+            CLASSIFIER_URL,
+            temporary_path
         )
+
+        if os.path.getsize(temporary_path) == 0:
+            raise RuntimeError("Downloaded classifier is empty.")
+
+        os.replace(temporary_path, CLASSIFIER_PATH)
 
         print("Classifier downloaded successfully.")
 
-# Load models
+    except Exception:
+        if os.path.exists(temporary_path):
+            os.remove(temporary_path)
+        raise
+
+
+# --------------------------------------------------
+# CHECK MODEL FILES
+# --------------------------------------------------
+
+if not os.path.exists(VERIFIER_PATH):
+    raise FileNotFoundError(
+        "Image verifier is missing from the models folder: "
+        + VERIFIER_PATH
+    )
+
 download_classifier()
+
+
+# --------------------------------------------------
+# LOAD BOTH MODELS
+# --------------------------------------------------
+
+print("Loading image verifier...")
 
 verifier = tf.keras.models.load_model(
     VERIFIER_PATH,
     compile=False
 )
+
+print("Loading dual-output classifier...")
 
 classifier = tf.keras.models.load_model(
     CLASSIFIER_PATH,
@@ -63,17 +124,70 @@ classifier = tf.keras.models.load_model(
 
 print("Both thyroid models loaded successfully.")
 
-# Image preprocessing
-def preprocess_image(file):
-    image = Image.open(file).convert("RGB")
-    image = image.resize((224, 224))
+print("Verifier input shape:", verifier.input_shape)
+print("Classifier input shape:", classifier.input_shape)
 
-    image_array = np.asarray(image, dtype=np.float32)
-    image_array = np.expand_dims(image_array, axis=0)
+print("Verifier output shape:", verifier.output_shape)
+print("Classifier output shape:", classifier.output_shape)
+
+
+# --------------------------------------------------
+# IMAGE PREPROCESSING
+# --------------------------------------------------
+
+def preprocess_image(uploaded_file):
+
+    image = Image.open(uploaded_file)
+
+    image.verify()
+
+    uploaded_file.stream.seek(0)
+
+    image = Image.open(uploaded_file).convert("RGB")
+
+    image = image.resize(IMAGE_SIZE)
+
+    image_array = np.asarray(
+        image,
+        dtype=np.float32
+    )
+
+    if NORMALIZE_IMAGES:
+        image_array = image_array / 255.0
+
+    image_array = np.expand_dims(
+        image_array,
+        axis=0
+    )
 
     return image_array
 
-# Main route
+
+# --------------------------------------------------
+# CONVERT MODEL OUTPUTS
+# --------------------------------------------------
+
+def convert_output(output):
+
+    if isinstance(output, dict):
+        return {
+            str(key): np.asarray(value).flatten().tolist()
+            for key, value in output.items()
+        }
+
+    if isinstance(output, (list, tuple)):
+        return [
+            np.asarray(value).flatten().tolist()
+            for value in output
+        ]
+
+    return np.asarray(output).flatten().tolist()
+
+
+# --------------------------------------------------
+# HOME PAGE
+# --------------------------------------------------
+
 @app.route("/", methods=["GET", "POST"])
 def home():
 
@@ -83,58 +197,69 @@ def home():
 
     if request.method == "POST":
 
-        file = request.files.get("image")
+        uploaded_file = request.files.get("image")
 
-        if not file or not file.filename:
-            error = "Please select an image."
+        if not uploaded_file or not uploaded_file.filename:
+
+            error = "Please select a thyroid ultrasound image."
 
         else:
-            try:
-                image_array = preprocess_image(file)
 
-                # Stage 1: Image verifier
+            try:
+
+                image_array = preprocess_image(uploaded_file)
+
+                # STAGE 1: IMAGE VERIFICATION
+
                 verifier_output = verifier(
                     image_array,
                     training=False
                 )
 
-                # Stage 2: Dual-output classifier
+                # STAGE 2: DUAL-OUTPUT CLASSIFICATION
+
                 classifier_output = classifier(
                     image_array,
                     training=False
                 )
 
-                # Preserve raw outputs until their
-                # meanings and thresholds are verified.
-                verifier_values = np.asarray(
-                    verifier_output
-                ).flatten().tolist()
-
-                binary_values = np.asarray(
-                    classifier_output[0]
-                ).flatten().tolist()
-
-                tirads_values = np.asarray(
-                    classifier_output[1]
-                ).flatten().tolist()
+                # Preserve outputs without assuming
+                # their clinical meanings.
 
                 details = {
-                    "verifier_raw_output": verifier_values,
-                    "binary_raw_output": binary_values,
-                    "tirads_raw_output": tirads_values
+                    "verifier_raw_output": convert_output(
+                        verifier_output
+                    ),
+
+                    "classifier_raw_output": convert_output(
+                        classifier_output
+                    )
                 }
 
                 prediction = (
-                    "Image processed successfully. "
+                    "Image analysis completed. "
                     "Experimental model outputs are available below."
                 )
 
-            except (UnidentifiedImageError, OSError, ValueError):
-                error = "The uploaded file could not be processed as an image."
+            except (
+                UnidentifiedImageError,
+                OSError,
+                ValueError
+            ):
 
-            except Exception as exc:
-                print("Prediction error:", str(exc))
-                error = "Something went wrong while processing the image."
+                error = (
+                    "The uploaded file could not be processed. "
+                    "Please upload a valid image."
+                )
+
+            except Exception:
+
+                app.logger.exception("Prediction error")
+
+                error = (
+                    "Something went wrong during image analysis. "
+                    "Please try again."
+                )
 
     return render_template(
         "index.html",
@@ -144,7 +269,12 @@ def home():
     )
 
 
+# --------------------------------------------------
+# RUN APPLICATION
+# --------------------------------------------------
+
 if __name__ == "__main__":
+
     app.run(
         host="0.0.0.0",
         port=int(os.environ.get("PORT", 10000)),
