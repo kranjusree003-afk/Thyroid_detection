@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Thyroid AI Research Demo{% endblock %}</title>
+
+    <meta name="description" content="Thyroid ultrasound AI academic research demonstration.">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+    <header class="site-header">
+        <div class="header-container">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span class="brand-icon">+</span>
+                <span>Thyroid AI Research</span>
+            </a>
+
+            <nav class="navigation">
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('personal_info') }}">About</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <p>
+                <strong>Thyroid AI Research Demo</strong>
+            </p>
+
+            <p>
+                This project is for educational and research purposes only.
+                It is not a medical device and does not provide a diagnosis.
+                Do not use its predictions for healthcare decisions.
+                Always consult a qualified healthcare professional.
+            </p>
+
+            <p>&copy; 2026 Thyroid AI Research Project</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    {% block extra_scripts %}{% endblock %}
+
+</body>
+</html>
