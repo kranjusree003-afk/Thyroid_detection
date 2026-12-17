@@ -1,0 +1,37 @@
+
+{% extends "base.html" %}
+
+{% block title %}Error | Thyroid AI Research{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+    <div class="content-card">
+
+        <span class="section-label">PROCESSING NOTICE</span>
+
+        <h1>Something Went Wrong</h1>
+
+        <div class="information-panel">
+            <p>
+                {{ message or "We could not complete the image processing. Please try again." }}
+            </p>
+        </div>
+
+        <p>
+            Please return to the upload page and try again with a
+            supported thyroid ultrasound image.
+        </p>
+
+        <a href="{{ url_for('upload') }}" class="btn btn-primary">
+            Try Again
+        </a>
+
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+            Back to Home
+        </a>
+
+    </div>
+</section>
+
+{% endblock %}
