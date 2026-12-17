@@ -1,0 +1,73 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analysis Results | Thyroid AI Research{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+    <div class="content-card results-card">
+
+        <span class="section-label">IMAGE REVIEW</span>
+
+        <h1>Your Image Review</h1>
+
+        {% if results.verified %}
+
+            <div class="result-status">
+                <div class="status-icon">✓</div>
+                <h2>Image Processing Completed</h2>
+                <p>
+                    The uploaded image was successfully processed
+                    by the experimental research software.
+                </p>
+            </div>
+
+            <div class="information-panel">
+                <h3>Important Information</h3>
+
+                <p>
+                    This AI research model cannot determine with certainty
+                    whether a thyroid nodule is harmless or serious.
+                </p>
+
+                <p>
+                    Its output is experimental and is not a medical diagnosis.
+                    Please discuss your ultrasound findings with a qualified
+                    healthcare professional.
+                </p>
+            </div>
+
+        {% else %}
+
+            <div class="information-panel">
+                <h2>Image Could Not Be Reviewed</h2>
+
+                <p>
+                    The uploaded image could not be processed as expected.
+                    Please check the image and try again with a supported
+                    thyroid ultrasound image.
+                </p>
+            </div>
+
+        {% endif %}
+
+        <div class="button-group">
+            <a href="{{ url_for('upload') }}" class="btn btn-primary">
+                Upload Another Image
+            </a>
+
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                Back to Home
+            </a>
+        </div>
+
+        <p class="disclaimer">
+            Educational and research purposes only. Not a medical device.
+            Do not use this result for healthcare decisions.
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}
