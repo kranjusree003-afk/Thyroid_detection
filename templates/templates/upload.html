@@ -1,0 +1,59 @@
+
+{% extends "base.html" %}
+
+{% block title %}Upload Ultrasound Image | Thyroid AI Research{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+    <div class="content-card">
+
+        <span class="section-label">IMAGE ANALYSIS</span>
+
+        <h1>Upload Thyroid Ultrasound Image</h1>
+
+        <p>
+            Select a thyroid ultrasound image to process using the
+            experimental AI research model.
+        </p>
+
+        {% if error %}
+        <div class="alert alert-error">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form action="{{ url_for('analyze') }}"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <div class="upload-area">
+                <label for="image">
+                    <strong>Choose an ultrasound image</strong>
+                    <span>PNG, JPG, BMP or WEBP · Maximum 8 MB</span>
+                </label>
+
+                <input
+                    type="file"
+                    id="image"
+                    name="image"
+                    accept=".png,.jpg,.jpeg,.bmp,.webp"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Process Image
+            </button>
+
+        </form>
+
+        <p class="disclaimer">
+            Research demonstration only. This tool does not provide
+            a medical diagnosis.
+        </p>
+
+    </div>
+</section>
+
+{% endblock %}
