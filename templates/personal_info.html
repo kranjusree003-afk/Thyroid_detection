@@ -1,0 +1,54 @@
+
+{% extends "base.html" %}
+
+{% block title %}About This Project | Thyroid AI Research{% endblock %}
+
+{% block content %}
+
+<section class="page-section">
+    <div class="content-card">
+
+        <span class="section-label">ACADEMIC RESEARCH PROJECT</span>
+
+        <h1>About This Research</h1>
+
+        <p>
+            This website demonstrates an artificial intelligence model
+            developed for academic research using thyroid ultrasound images.
+        </p>
+
+        <h2>Purpose of the Project</h2>
+
+        <p>
+            The project explores how deep learning can be used to study
+            patterns in thyroid ultrasound images and classify image
+            categories for research purposes.
+        </p>
+
+        <h2>Important Medical Information</h2>
+
+        <p>
+            This research prototype is not a medical device and does not
+            provide a medical diagnosis. Its predictions are experimental
+            and must not be used to make healthcare decisions.
+        </p>
+
+        <p>
+            Always consult a qualified healthcare professional about
+            ultrasound findings and medical concerns.
+        </p>
+
+        <div class="button-group">
+            <a href="{{ url_for('upload') }}" class="btn btn-primary">
+                Continue to Image Upload
+            </a>
+
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                Back to Home
+            </a>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
